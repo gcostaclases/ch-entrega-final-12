@@ -3,103 +3,184 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.http import HttpResponse, HttpResponseForbidden
 from .models import Post
 from .forms import PostForm
-
-# Create your views here.
-
-# Sacamos las vistas de inicio y acerca del proyecto a un archivo views.py en la carpeta del proyecto, para que no estén mezcladas con las vistas de la app "posts" ya que son generales
-
-# def inicio(request):
-#     return render(request, "posts/inicio.html")
-
-# def acerca(request):
-#     return render(request, "posts/acerca.html")
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.db.models import Q
+from django.core.exceptions import PermissionDenied
 
 
-# ---- READ POSTS ----
-def lista_posts(request):
-    # Me traigo los posts publicados y ordenados por fecha de creación descendente
-    posts = Post.objects.filter(estado="publicado").order_by("-fecha_creacion")
-    # Creo el diccionario de contexto que voy a pasar al template
-    context = {
-        "posts": posts,
-        "page_title": "Últimos posts",
-    }
-    return render(request, "posts/lista_posts.html", context)
+# ---- READ POSTS - Function-Based View ----
+# def lista_posts(request):
+#     # Me traigo los posts publicados y ordenados por fecha de creación descendente
+#     posts = Post.objects.filter(estado="publicado").order_by("-fecha_creacion")
+#     # Creo el diccionario de contexto que voy a pasar al template
+#     context = {
+#         "posts": posts,
+#         "page_title": "Últimos posts",
+#     }
+#     return render(request, "posts/lista_posts.html", context)
+
+# ---- READ POSTS - Class-Based View ----
+class PostListView(ListView):
+    model = Post
+    template_name = "posts/lista_posts.html"
+    context_object_name = "posts"
+    # ordering = ["-fecha_creacion"]
+    # paginate_by = 5
+
+    # Filtramos los posts para que solo se muestren los publicados
+    # def get_queryset(self):
+    #     return Post.objects.filter(estado="publicado")
+    def get_queryset(self):
+        # Obtenemos el parámetro de búsqueda de la URL
+        busqueda = self.request.GET.get('q')
+        posts = Post.objects.all().order_by('-fecha_creacion')
+
+        if busqueda:
+            posts = posts.filter(
+                Q(titulo__icontains=busqueda) |
+                Q(contenido__icontains=busqueda)
+            )
+
+        return posts
+
+    # Agregamos un título a la página con el método get_context_data que nos permite agregar contexto adicional a la vista
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["busqueda"] = self.request.GET.get('q', '')
+        context["page_title"] = "Últimos posts"
+        return context
+
+# Function-Based View
+# def detalle_post(request, slug):
+#     post = get_object_or_404(Post, slug=slug)
+
+#     return render(request, "posts/detalle_post.html", {
+#         "post": post
+#     })
+
+# Class-Based View
+class PostDetailView(DetailView):
+    model = Post
+    template_name = 'posts/detalle_post.html'
+    context_object_name = 'post'
 
 
-def detalle_post(request, slug):
-    post = get_object_or_404(Post, slug=slug)
+# ---- CREATE POST - Function-Based View ----
+# @login_required
+# def crear_post(request):
+#     # Si el usuario envió el formulario
+#     if request.method == "POST":
 
-    return render(request, "posts/detalle_post.html", {
-        "post": post
-    })
+#         # Creamos un formulario con los datos enviados por el usuario y los archivos subidos (si los hay)
+#         form = PostForm(request.POST, request.FILES)
 
+#         if form.is_valid():
+#             post = form.save(commit=False)
+#             post.autor = request.user
+#             post.save()
+#             return redirect("lista_posts")
 
-# ---- CREATE POST ----
-@login_required
-def crear_post(request):
-    # Si el usuario envió el formulario
-    if request.method == "POST":
+#     # Si no es un método POST, si es solo ver el formulario para crear un nuevo post
+#     else:
+#         form = PostForm()
 
-        # Creamos un formulario con los datos enviados por el usuario y los archivos subidos (si los hay)
-        form = PostForm(request.POST, request.FILES)
+#     # Si está vacío que renderice el formulario para crear un nuevo post
+#     return render(request, "posts/post_form.html", {
+#         "form": form,
+#         "page_title": "Crear nuevo post",
+#         "texto_boton": "Crear post"
+#     })
 
-        if form.is_valid():
-            post = form.save(commit=False)
-            post.autor = request.user
-            post.save()
-            return redirect("lista_posts")
+# ---- CREATE POST - Class-Based View ----
+class PostCreateView(LoginRequiredMixin, CreateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'posts/post_form.html'
+    success_url = reverse_lazy('lista_posts')
 
-    # Si no es un método POST, si es solo ver el formulario para crear un nuevo post
-    else:
-        form = PostForm()
+    # Sobrescribimos el método form_valid para asignar el autor del post al usuario que está creando el post
+    def form_valid(self, form):
+        form.instance.autor = self.request.user
+        return super().form_valid(form)
 
-    # Si está vacío que renderice el formulario para crear un nuevo post
-    return render(request, "posts/post_form.html", {
-        "form": form,
-        "page_title": "Crear nuevo post",
-        "texto_boton": "Crear post"
-    })
-
-
-# ---- UPDATE POST ----
-@login_required
-def editar_post(request, slug):
-    post = get_object_or_404(Post, slug=slug)
-
-    if post.autor != request.user:
-        return HttpResponseForbidden("No tenés permiso para editar este post.")
-
-    if request.method == "POST":
-        form = PostForm(request.POST, request.FILES, instance=post)
-
-        if form.is_valid():
-            form.save()
-            return redirect("detalle_post", slug=post.slug)
-
-    else:
-        form = PostForm(instance=post)
-
-    return render(request, "posts/post_form.html", {
-        "form": form,
-        "post": post,
-        "page_title": "Editar post",
-        "texto_boton": "Guardar cambios"
-    })
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Crear nuevo post"
+        context["texto_boton"] = "Crear post"
+        return context
 
 
-# ---- DELETE POST ----
-@login_required
-def eliminar_post(request, slug):
-    post = get_object_or_404(Post, slug=slug)
+# ---- UPDATE POST - Function-Based View ----
+# @login_required
+# def editar_post(request, slug):
+#     post = get_object_or_404(Post, slug=slug)
 
-    if post.autor != request.user:
-        return HttpResponseForbidden("No tenés permiso para eliminar este post.")
+#     if post.autor != request.user:
+#         return HttpResponseForbidden("No tenés permiso para editar este post.")
 
-    if request.method == "POST":
-        post.delete()
-        return redirect("lista_posts")
+#     if request.method == "POST":
+#         form = PostForm(request.POST, request.FILES, instance=post)
 
-    return render(request, "posts/post_confirm_delete.html", {
-        "post": post
-    })
+#         if form.is_valid():
+#             form.save()
+#             return redirect("detalle_post", slug=post.slug)
+
+#     else:
+#         form = PostForm(instance=post)
+
+#     return render(request, "posts/post_form.html", {
+#         "form": form,
+#         "post": post,
+#         "page_title": "Editar post",
+#         "texto_boton": "Guardar cambios"
+#     })
+
+# ---- UPDATE POST - Class-Based View ----
+class PostUpdateView(LoginRequiredMixin, UpdateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'posts/post_form.html'
+    success_url = reverse_lazy('lista_posts')
+
+    def get_object(self, queryset=None):
+        post = super().get_object(queryset)
+        if post.autor != self.request.user:
+            raise PermissionDenied("No tenés permiso para editar este post.")
+        return post
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Editar post"
+        context["texto_boton"] = "Guardar cambios"
+        return context
+
+
+# ---- DELETE POST - Function-Based View ----
+# @login_required
+# def eliminar_post(request, slug):
+#     post = get_object_or_404(Post, slug=slug)
+
+#     if post.autor != request.user:
+#         return HttpResponseForbidden("No tenés permiso para eliminar este post.")
+
+#     if request.method == "POST":
+#         post.delete()
+#         return redirect("lista_posts")
+
+#     return render(request, "posts/post_confirm_delete.html", {
+#         "post": post
+#     })
+
+# ---- DELETE POST - Class-Based View ----
+class PostDeleteView(LoginRequiredMixin, DeleteView):
+    model = Post
+    template_name = 'posts/post_confirm_delete.html'
+    success_url = reverse_lazy('lista_posts')
+
+    def get_object(self, queryset=None):
+        post = super().get_object(queryset)
+        if post.autor != self.request.user:
+            raise PermissionDenied("No tenés permiso para eliminar este post.")
+        return post
