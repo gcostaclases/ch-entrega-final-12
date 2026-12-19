@@ -1,0 +1,46 @@
+{% extends "project/base.html" %}
+{% load static %}
+
+{% block title %}Autores | Mi Blog{% endblock %}
+
+{% block content %}
+  <section class="about-page">
+    <div class="about-hero">
+      <span class="eyebrow">Comunidad</span>
+      <h1>{{ page_title }}</h1>
+      <p>Conocé a las personas que comparten publicaciones en Mi Blog.</p>
+    </div>
+
+    <div class="about-grid">
+      {% for autor in autores %}
+        <article class="about-card">
+          <div class="post-author">
+            {% if autor.perfil.avatar %}
+              <img src="{{ autor.perfil.avatar.url }}"
+                   alt="Avatar de {{ autor.username }}"
+                   class="avatar-post-small">
+            {% else %}
+              <img src="{% static 'accounts/img/default-user.png' %}"
+                   alt="Avatar por defecto"
+                   class="avatar-post-small">
+            {% endif %}
+            <h2>{{ autor.username }}</h2>
+          </div>
+
+          {% if autor.email %}
+            <p><strong>Email:</strong> {{ autor.email }}</p>
+          {% endif %}
+
+          <p>
+            {{ autor.cantidad_posts }}
+            publicación{{ autor.cantidad_posts|pluralize:"es" }}
+          </p>
+        </article>
+      {% empty %}
+        <article class="intro">
+          <p>No hay autores registrados.</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

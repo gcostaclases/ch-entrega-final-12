@@ -9,6 +9,9 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from django.db.models import Q
 from django.core.exceptions import PermissionDenied
 
+from django.contrib.auth import get_user_model
+from django.db.models import Count
+
 
 # ---- READ POSTS - Function-Based View ----
 # def lista_posts(request):
@@ -184,3 +187,41 @@ class PostDeleteView(LoginRequiredMixin, DeleteView):
         if post.autor != self.request.user:
             raise PermissionDenied("No tenés permiso para eliminar este post.")
         return post
+
+# Obtenemos el modelo de usuario activo en el proyecto
+User = get_user_model()
+
+# ---- LISTA AUTORES - Function-Based View ----
+# def lista_autores(request):
+#     autores = (
+#         User.objects
+#         .filter(post__isnull=False)
+#         .annotate(cantidad_posts=Count("post", distinct=True))
+#         .distinct()
+#         .order_by("username")
+#     )
+
+#     return render(request, "posts/lista_autores.html", {
+#         "autores": autores,
+#         "page_title": "Autores",
+#     })
+
+# ---- LISTA AUTORES - Class-Based View ----
+class AutorListView(ListView):
+    model = User
+    template_name = "posts/lista_autores.html"
+    context_object_name = "autores"
+
+    def get_queryset(self):
+        return (
+            User.objects
+            .filter(post__isnull=False)
+            .annotate(cantidad_posts=Count("post", distinct=True))
+            .distinct()
+            .order_by("username")
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Autores"
+        return context
