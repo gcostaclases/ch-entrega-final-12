@@ -1,311 +1,263 @@
-# Blog Django - Pre-entrega 11
+# Blog Django - Entrega final
 
-Proyecto de un blog web desarrollado con Django. Esta entrega continúa el CRUD
-de publicaciones de la pre-entrega 10 y agrega autenticación de usuarios,
-registro, perfiles, avatares y protección de las vistas sensibles.
+Blog web desarrollado con Django como proyecto final del curso. Integra
+publicaciones con imágenes, búsqueda, perfiles de usuario, autenticación y
+operaciones CRUD protegidas.
 
-## Repositorio
+## Repositorio y autora
 
-Este proyecto corresponde a la entrega 11:
+- Repositorio público: [ch-entrega-final-12](https://github.com/gcostaclases/ch-entrega-final-12)
+- Autora: [@gcostaclases](https://github.com/gcostaclases)
 
-- [Repositorio en GitHub](https://github.com/gcostaclases/ch-pre-entrega-11)
+## Tecnologías y versiones
 
-El repositorio mantiene una estructura independiente de las entregas anteriores,
-como parte de la organización utilizada por el usuario.
-
-## Novedades respecto de la pre-entrega 10
-
-- Se creó la app `accounts` para manejar registros, login, logout y perfiles.
-- Se integró el sistema de autenticación de Django.
-- Se agregó un formulario personalizado basado en `UserCreationForm`.
-- Se creó el modelo `Perfil`, relacionado con `User` mediante
-  `OneToOneField`.
-- Cada perfil puede guardar una biografía, una página web y un avatar.
-- Se configuró la carga de avatares en `media/avatares/`.
-- Se agregaron páginas para ver y editar el perfil.
-- Se incorporó el cambio de contraseña con las vistas de Django.
-- Las vistas para crear, editar y eliminar posts requieren autenticación.
-- La edición y eliminación verifican que el usuario sea el autor del post.
-- El listado y el detalle de posts siguen siendo públicos.
-- El listado y el detalle muestran el avatar del autor o una imagen
-  predeterminada.
-- El menú cambia según si el usuario inició sesión o no.
-- Se agregó un menú de cuenta con avatar y opciones de perfil.
-- Se mantuvo el CRUD de posts con imágenes y estados.
-
-## Autenticación y perfiles
-
-### Registro
-
-El usuario puede registrarse desde `/accounts/registro/`. El formulario
-personalizado solicita nombre de usuario, email y contraseña. Al guardar el
-usuario, la vista crea automáticamente su objeto `Perfil` relacionado.
-
-### Login y logout
-
-Las vistas de autenticación permiten ingresar en `/accounts/login/` y cerrar
-sesión desde el menú de la cuenta. Después del login o logout, el proyecto
-redirige al listado de posts.
-
-### Perfil
-
-La página `/accounts/perfil/` muestra el usuario, email, biografía y avatar.
-Solo puede acceder a ella un usuario autenticado.
-
-Desde `/accounts/perfil/editar/` se pueden modificar la biografía, el enlace
-web y el avatar. El formulario procesa archivos mediante
-`enctype="multipart/form-data"` y `request.FILES`.
-
-## Organización general del proyecto
-
-La consigna sugería mantener `base.html` dentro de la app `posts`, pero decidí
-separar los templates realmente generales del sitio.
-
-La página base, el inicio y Acerca de representan al proyecto completo y son
-utilizados por las tres apps. Por eso fueron movidos fuera de `posts`:
-
-```text
-templates/
-└── project/
-    ├── base.html
-    ├── inicio.html
-    └── acerca.html
-```
-
-Los templates propios de cada app se mantienen en su ubicación correspondiente:
-
-```text
-posts/templates/posts/
-accounts/templates/accounts/
-```
-
-Los recursos generales también se separaron de la app `posts`. Los estilos,
-el JavaScript de navegación y el logo compartido quedaron en:
-
-```text
-static/
-└── project/
-    ├── css/
-    ├── js/
-    └── img/
-```
-
-Esta organización permite que todos los templates compartan el mismo diseño
-sin depender de la carpeta `posts/static`. La imagen `default-post.png`
-permanece dentro de `posts/static`, porque corresponde específicamente a los
-posts sin imagen.
-
-Para que Django encuentre esa carpeta general, se agregó:
-
-```python
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
-```
-
-Para que Django encuentre la nueva carpeta general, se agregó en `settings.py`:
-
-```python
-'DIRS': [BASE_DIR / 'templates'],
-```
-
-Esta configuración no reemplaza la búsqueda de templates dentro de las apps:
-`APP_DIRS=True` sigue encontrando los templates de `posts` y `accounts`.
-
-Las páginas generales tienen sus vistas propias en
-`blog_project/views.py`:
-
-```python
-def inicio(request):
-    return render(request, "project/inicio.html")
-
-
-def acerca(request):
-    return render(request, "project/acerca.html")
-```
-
-Después, las rutas generales se definieron directamente en
-`blog_project/urls.py`:
-
-```python
-path('', project_views.inicio, name='inicio'),
-path('acerca/', project_views.acerca, name='acerca'),
-path('posts/', include('posts.urls')),
-path('accounts/', include('accounts.urls')),
-```
-
-De esta manera, `inicio` y `acerca` ya no dependen de vistas o templates de
-la app `posts`. La app `posts` queda encargada únicamente de las publicaciones,
-sus modelos, formularios y vistas CRUD.
-
-## Tecnologías utilizadas
-
-- Python
+- Python **3.12 o superior**. El entorno de desarrollo se verificó con Python
+  **3.15.2**. Django 6.1.3 requiere Python >= 3.12.
 - Django 6.1.3
-- Pillow 13.0.0
-- HTML5
-- CSS3
-- JavaScript mínimo para el menú de cuenta
-- SQLite
+- Pillow 13.0.0, para procesar imágenes
+- python-decouple 3.8, para leer la configuración desde `.env`
+- SQLite, base de datos configurada por Django
+- HTML5, CSS3 y JavaScript
 
-## Estructura principal
+Las dependencias están detalladas en `requirements.txt`.
+
+## Diseño visual
+
+En el curso se mostró cómo crear un blog a partir de una plantilla de Bootstrap,
+como Clean Blog. Para esta entrega elegí no basarme en una plantilla
+prediseñada: desarrollé un diseño propio para el sitio, inspirado en los
+criterios y recursos visuales trabajados en clase.
+
+## Funcionalidades
+
+### Publicaciones
+
+- Listar y consultar publicaciones desde la interfaz web.
+- Crear, editar y eliminar publicaciones.
+- Asignar estado a cada publicación: borrador, publicada o archivada.
+- Cargar una imagen destacada opcional. Si no se carga una, se utiliza una
+  imagen predeterminada.
+- Mostrar en el listado solo publicaciones con estado `publicado`.
+- Ordenar el listado desde la más reciente a la más antigua.
+- Buscar por título o contenido; la búsqueda se aplica únicamente a las
+  publicaciones publicadas.
+- Limpiar la búsqueda y volver al listado completo.
+- Mostrar estados vacíos cuando no hay publicaciones o no hay coincidencias.
+
+### Usuarios y perfiles
+
+- Registrar usuarios, iniciar sesión y cerrar sesión.
+- Crear automáticamente un perfil al registrar una cuenta.
+- Consultar y editar biografía, enlace web y avatar opcional.
+- Cambiar la contraseña.
+- Mostrar mensajes de confirmación o atención después de las operaciones.
+
+### Acceso y permisos
+
+- El listado y el detalle de publicaciones son públicos.
+- Crear publicaciones y editar el perfil requiere iniciar sesión.
+- Editar o eliminar una publicación requiere iniciar sesión y ser su autor.
+- El panel de administración está disponible para usuarios con permisos de staff.
+
+## Estructura del proyecto
 
 ```text
 blog_django/
-├── manage.py
-├── README.md
-├── requirements.txt
-├── db.sqlite3
-├── media/
-│   ├── posts/
-│   └── avatares/
-│
+├── accounts/
+│   ├── migrations/
+│   ├── templates/accounts/
+│   ├── tests.py
+│   ├── models.py
+│   ├── urls.py
+│   └── views.py
 ├── blog_project/
 │   ├── settings.py
 │   ├── urls.py
-│   ├── views.py
-│   ├── asgi.py
-│   └── wsgi.py
-│
-├── templates/
-│   └── project/
-│       ├── base.html
-│       ├── inicio.html
-│       └── acerca.html
-│
-├── static/
-│   └── project/
-│       ├── css/
-│       │   └── style.css
-│       ├── js/
-│       │   └── main.js
-│       └── img/
-│           └── logo-glups.png
-│
+│   └── views.py
 ├── posts/
-│   ├── admin.py
-│   ├── forms.py
+│   ├── migrations/
+│   ├── static/posts/img/
+│   ├── templates/posts/
+│   ├── tests.py
 │   ├── models.py
 │   ├── urls.py
-│   ├── views.py
-│   ├── migrations/
-│   ├── templates/
-│   │   └── posts/
-│   └── static/
-│       └── posts/
-│           └── img/
-│               └── default-post.png
-│
-└── accounts/
-    ├── admin.py
-    ├── forms.py
-    ├── models.py
-    ├── urls.py
-    ├── views.py
-    ├── migrations/
-    └── templates/
-        └── accounts/
+│   └── views.py
+├── static/project/
+│   ├── css/
+│   ├── img/
+│   └── js/
+├── templates/project/
+├── .env.example
+├── .gitignore
+├── manage.py
+├── requirements.txt
+└── README.md
 ```
 
-## Rutas disponibles
-
-| Ruta | Página | Acceso |
-| --- | --- | --- |
-| `/` | Página de inicio | Público |
-| `/acerca/` | Información sobre el proyecto | Público |
-| `/posts/` | Listado de posts publicados | Público |
-| `/posts/<slug>/` | Detalle de un post | Público |
-| `/posts/crear/` | Crear un post | Requiere login |
-| `/posts/<slug>/editar/` | Editar un post | Requiere login y ser autor |
-| `/posts/<slug>/eliminar/` | Eliminar un post | Requiere login y ser autor |
-| `/accounts/registro/` | Crear una cuenta | Público |
-| `/accounts/login/` | Iniciar sesión | Público |
-| `/accounts/logout/` | Cerrar sesión | Usuario autenticado |
-| `/accounts/perfil/` | Ver perfil | Requiere login |
-| `/accounts/perfil/editar/` | Editar perfil | Requiere login |
-| `/accounts/password/cambiar/` | Cambiar contraseña | Requiere login |
-| `/admin/` | Panel de administración | Staff |
-
-## Configuración de archivos multimedia
-
-Los posts utilizan `ImageField` con archivos guardados en `media/posts/`.
-Los avatares utilizan `ImageField` con archivos guardados en
-`media/avatares/`.
-
-En `settings.py` se configuró:
-
-```python
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
-```
-
-Las rutas media se sirven durante el desarrollo cuando `DEBUG=True`.
-
-## Protección de rutas
-
-La creación, edición y eliminación de posts están protegidas con
-`@login_required`. Además, las vistas de edición y eliminación verifican que
-`post.autor == request.user` para impedir modificaciones de publicaciones
-ajenas.
-
-Las páginas de perfil y edición de perfil también utilizan `@login_required`.
-Si un usuario anónimo intenta ingresar, Django redirige a la página de login.
+La base de datos SQLite (`db.sqlite3`) y los archivos subidos a `media/` no se
+incluyen en el repositorio. La base se crea al ejecutar las migraciones y las
+carpetas de imágenes se generan al subir archivos.
 
 ## Instalación y ejecución
 
-### 1. Crear el entorno virtual
+Los siguientes pasos parten de una terminal abierta en la carpeta donde querés
+guardar el proyecto.
 
-Windows:
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/gcostaclases/ch-entrega-final-12.git
+cd ch-entrega-final-12
+```
+
+### 2. Crear y activar el entorno virtual
+
+Usá una instalación de Python 3.12 o superior. En este proyecto se verificó
+Python 3.15.2.
+
+**Windows (PowerShell):**
 
 ```powershell
-py -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-macOS o Linux:
+Si querés usar otra versión instalada, reemplazá `3.12` por esa versión,
+siempre que sea 3.12 o superior.
+
+**macOS o Linux:**
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 2. Instalar las dependencias
+Confirmá qué intérprete quedó activo:
 
 ```bash
-pip install -r requirements.txt
+python --version
 ```
 
-### 3. Aplicar las migraciones
+### 3. Configurar las variables de entorno
+
+El proyecto utiliza `python-decouple` para leer `SECRET_KEY` y `DEBUG` desde un
+archivo `.env`. Crealo a partir de la plantilla:
+
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS o Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Generá una clave local:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Reemplazá el valor de ejemplo de `SECRET_KEY` en `.env` por la clave generada.
+Para desarrollo local, mantené `DEBUG=True`. No compartas ni subas el archivo
+`.env`; está excluido por `.gitignore`.
+
+### 4. Instalar las dependencias
+
+Con el entorno virtual activado:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 5. Crear la base de datos
 
 ```bash
 python manage.py migrate
 ```
 
-### 4. Crear un superusuario
+Esto crea `db.sqlite3` y aplica las migraciones incluidas en `accounts` y
+`posts`.
+
+### 6. Crear un usuario administrador (opcional)
+
+Para acceder al panel de administración:
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 5. Ejecutar el servidor
+Seguí las instrucciones de la terminal para definir el nombre de usuario y la
+contraseña. No hay credenciales de prueba guardadas en el proyecto.
+
+### 7. Iniciar el servidor
 
 ```bash
 python manage.py runserver
 ```
 
-Abrir [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+Abrí [http://127.0.0.1:8000/](http://127.0.0.1:8000/) en el navegador. Para
+detener el servidor, usá `Ctrl+C` en la terminal.
 
-## Cómo probar el flujo completo
+### 8. Ejecutar las pruebas (opcional)
 
-1. Registrarse desde `/accounts/registro/`.
-2. Iniciar sesión desde `/accounts/login/`.
-3. Entrar al perfil y completar la biografía.
-4. Subir un avatar desde editar perfil.
-5. Crear una publicación desde `/posts/crear/`.
-6. Verificar que el avatar y el nombre del autor aparecen en el listado y detalle.
-7. Editar o eliminar únicamente los posts propios.
-8. Cerrar sesión desde el menú de cuenta.
-9. Comprobar que las rutas protegidas redirigen al login.
-10. Entrar al panel de administración y revisar usuarios y perfiles.
+```bash
+python manage.py test
+```
 
-El listado y el detalle continúan visibles para visitantes sin autenticación.
+## Rutas principales
+
+| Ruta | Función | Acceso |
+| --- | --- | --- |
+| `/` | Página de inicio | Público |
+| `/acerca/` | Información del proyecto | Público |
+| `/posts/` | Listado, búsqueda y limpieza de búsqueda | Público |
+| `/posts/autores/` | Listado de autores | Público |
+| `/posts/<slug>/` | Detalle de una publicación | Público |
+| `/posts/crear/` | Crear una publicación | Requiere iniciar sesión |
+| `/posts/<slug>/editar/` | Editar una publicación | Requiere iniciar sesión y ser autor |
+| `/posts/<slug>/eliminar/` | Eliminar una publicación | Requiere iniciar sesión y ser autor |
+| `/accounts/registro/` | Crear una cuenta | Público |
+| `/accounts/login/` | Iniciar sesión | Público |
+| `/accounts/logout/` | Cerrar sesión | Usuario autenticado |
+| `/accounts/perfil/` | Consultar el perfil | Requiere iniciar sesión |
+| `/accounts/perfil/editar/` | Editar el perfil | Requiere iniciar sesión |
+| `/accounts/password/cambiar/` | Cambiar la contraseña | Requiere iniciar sesión |
+| `/admin/` | Administración de Django | Usuario staff |
+
+## Flujo sugerido para probar el blog
+
+1. Abrí `/accounts/registro/` y creá una cuenta.
+2. Iniciá sesión desde `/accounts/login/`.
+3. En el menú de cuenta, entrá a **Editar perfil** para completar la biografía,
+   el enlace web o subir un avatar.
+4. Desde el listado, elegí **Crear post**.
+5. Completá el título y el contenido; la imagen destacada es opcional.
+6. Elegí el estado **Publicado** para que el post aparezca en el listado público.
+   Los borradores y los posts archivados no aparecen en el listado ni en la
+   búsqueda.
+7. Probá buscar una palabra del título o contenido y usá **Limpiar búsqueda**
+   para volver al listado completo.
+8. Editá o eliminá tus propias publicaciones.
+9. Cerrá sesión y comprobá que las rutas de creación y edición requieren
+   autenticación.
+10. Si creaste un superusuario, ingresá en `/admin/` para revisar la
+    administración.
+
+## Imágenes, archivos estáticos y configuración local
+
+- `MEDIA_URL` está configurado como `/media/` y `MEDIA_ROOT` apunta a la carpeta
+  `media/` del proyecto.
+- Durante el desarrollo, con `DEBUG=True`, Django sirve los archivos subidos
+  desde `/media/`.
+- Los templates comprueban si existe una imagen opcional antes de acceder a su
+  URL y usan imágenes predeterminadas cuando corresponde.
+- Los archivos estáticos generales están en `static/project/`; los específicos
+  de las apps se mantienen dentro de sus carpetas `static/`.
+- `.env.example` contiene solo valores de ejemplo. La clave real se configura
+  localmente en `.env`, que no debe subirse al repositorio.
+- `.gitignore` excluye `.venv/`, `__pycache__/`, `.env`, `db.sqlite3` y `media/`.
