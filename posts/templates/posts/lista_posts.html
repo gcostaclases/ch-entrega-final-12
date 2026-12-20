@@ -21,7 +21,10 @@
   </form>
 
   {% if busqueda %}
-    <p class="search-summary">Resultados para: “{{ busqueda }}”</p>
+    <div class="search-summary">
+      <p>Resultados para: “{{ busqueda }}”</p>
+      <a class="button button-secondary" href="{% url 'lista_posts' %}">Limpiar búsqueda</a>
+    </div>
   {% endif %}
 
   <section class="post-list" aria-label="Publicaciones">
@@ -75,7 +78,6 @@
       <div class="intro empty-state">
         {% if busqueda %}
           <p>No se encontraron publicaciones para “{{ busqueda }}”.</p>
-          <a class="button button-secondary" href="{% url 'lista_posts' %}">Ver todos los posts</a>
         {% else %}
           <p>Todavía no hay posts publicados.</p>
         {% endif %}

@@ -16,14 +16,20 @@ from django.db.models import Count
 
 # ---- READ POSTS - Function-Based View ----
 # def lista_posts(request):
-#     # Me traigo los posts publicados y ordenados por fecha de creación descendente
+#     busqueda = request.GET.get("q", "").strip()
 #     posts = Post.objects.filter(estado="publicado").order_by("-fecha_creacion")
-#     # Creo el diccionario de contexto que voy a pasar al template
-#     context = {
+#
+#     if busqueda:
+#         posts = posts.filter(
+#             Q(titulo__icontains=busqueda) |
+#             Q(contenido__icontains=busqueda)
+#         )
+#
+#     return render(request, "posts/lista_posts.html", {
 #         "posts": posts,
+#         "busqueda": busqueda,
 #         "page_title": "Últimos posts",
-#     }
-#     return render(request, "posts/lista_posts.html", context)
+#     })
 
 # ---- READ POSTS - Class-Based View ----
 class PostListView(ListView):
@@ -33,13 +39,10 @@ class PostListView(ListView):
     # ordering = ["-fecha_creacion"]
     # paginate_by = 5
 
-    # Filtramos los posts para que solo se muestren los publicados
-    # def get_queryset(self):
-    #     return Post.objects.filter(estado="publicado")
     def get_queryset(self):
         # Obtenemos el parámetro de búsqueda de la URL
         busqueda = self.request.GET.get("q", "").strip()
-        posts = Post.objects.all().order_by('-fecha_creacion')
+        posts = Post.objects.filter(estado="publicado").order_by("-fecha_creacion")
 
         if busqueda:
             posts = posts.filter(
@@ -177,7 +180,8 @@ class PostUpdateView(LoginRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "El post fue actualizado correctamente.")
+        messages.success(
+            self.request, "El post fue actualizado correctamente.")
         return response
 
     def form_invalid(self, form):
@@ -224,6 +228,7 @@ class PostDeleteView(LoginRequiredMixin, DeleteView):
             "El post fue eliminado correctamente.",
         )
         return response
+
 
 # Obtenemos el modelo de usuario activo en el proyecto
 User = get_user_model()

@@ -427,7 +427,16 @@ button:hover {
 }
 
 .search-summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0.75rem;
 	margin: 0 0 1rem;
+}
+
+.search-summary p {
+	margin: 0;
 }
 
 .empty-state {
