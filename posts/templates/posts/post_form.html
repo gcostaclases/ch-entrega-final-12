@@ -37,6 +37,11 @@
                  src="{{ post.imagen.url }}"
                  alt="Imagen actual de {{ post.titulo }}" />
           </div>
+        {% else %}
+          <div class="image-empty-state">
+            <strong>Sin imagen destacada</strong>
+            <span>Podés agregar una imagen. Si no elegís ninguna, se mostrará una imagen predeterminada en el post.</span>
+          </div>
         {% endif %}
 
         <div class="image-controls">

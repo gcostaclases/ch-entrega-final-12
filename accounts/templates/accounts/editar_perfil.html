@@ -31,6 +31,11 @@
                  src="{{ perfil.avatar.url }}"
                  alt="Avatar actual de {{ user.username }}">
           </div>
+        {% else %}
+          <div class="image-empty-state">
+            <strong>Sin avatar de perfil</strong>
+            <span>Podés cargar uno ahora. Si lo dejás vacío, se mostrará el avatar predeterminado.</span>
+          </div>
         {% endif %}
 
         <div class="image-controls">

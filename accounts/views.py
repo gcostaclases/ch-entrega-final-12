@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.shortcuts import render, redirect
 from .models import Perfil
 from .forms import RegistroUsuarioForm, PerfilForm
@@ -16,7 +17,10 @@ from django.views.generic import CreateView, DetailView, UpdateView
 #         if form.is_valid():
 #             user = form.save()
 #             Perfil.objects.create(user=user)
+#             messages.success(request, "Tu cuenta se creó correctamente. Ya podés iniciar sesión.")
 #             return redirect("login")
+#         else:
+#             messages.warning(request, "Revisá los errores del formulario para crear tu cuenta.")
 
 #     else:
 #         form = RegistroUsuarioForm()
@@ -32,12 +36,25 @@ class RegistroView(CreateView):
     def form_valid(self, form):
         user = form.save()
         Perfil.objects.create(user=user)
+        messages.success(
+            self.request,
+            "Tu cuenta se creó correctamente. Ya podés iniciar sesión.",
+        )
         return redirect("login")
+
+    def form_invalid(self, form):
+        messages.warning(
+            self.request,
+            "Revisá los errores del formulario para crear tu cuenta.",
+        )
+        return super().form_invalid(form)
 
 # ---- PERFIL DE USUARIO - Function-Based View ----
 # @login_required
 # def perfil(request):
 #     perfil, creado = Perfil.objects.get_or_create(user=request.user)
+#     if creado:
+#         messages.info(request, "Se creó tu perfil. Ya podés completar tus datos.")
 #     return render(request, "accounts/perfil.html", {"perfil": perfil})
 
 # ---- PERFIL DE USUARIO - Class-Based View ----
@@ -47,14 +64,13 @@ class PerfilDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "perfil"
 
     def get_object(self):
-        # el "_" en "perfil, _" es para ignorar el segundo valor que devuelve get_or_create, que indica si se creó un nuevo objeto o no
-        perfil, _ = Perfil.objects.get_or_create(user=self.request.user)
+        perfil, creado = Perfil.objects.get_or_create(user=self.request.user)
+        if creado:
+            messages.info(
+                self.request,
+                "Se creó tu perfil. Ya podés completar tus datos.",
+            )
         return perfil
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["perfil"] = self.get_object()
-        return context
 
 # ---- EDITAR PERFIL - Function-Based View ----
 # @login_required
@@ -66,7 +82,10 @@ class PerfilDetailView(LoginRequiredMixin, DetailView):
 
 #         if form.is_valid():
 #             form.save()
+#             messages.success(request, "Tu perfil se actualizó correctamente.")
 #             return redirect("lista_posts")
+#         else:
+#             messages.warning(request, "Revisá los errores del formulario para actualizar tu perfil.")
 
 #     else:
 #         form = PerfilForm(instance=perfil)
@@ -92,3 +111,15 @@ class EditarPerfilView(LoginRequiredMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context["texto_boton"] = "Guardar cambios"
         return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Tu perfil se actualizó correctamente.")
+        return response
+
+    def form_invalid(self, form):
+        messages.warning(
+            self.request,
+            "Revisá los errores del formulario para actualizar tu perfil.",
+        )
+        return super().form_invalid(form)

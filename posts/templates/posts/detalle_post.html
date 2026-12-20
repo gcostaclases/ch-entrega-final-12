@@ -16,7 +16,7 @@
              class="avatar-post" />
       {% else %}
         <img src="{% static 'accounts/img/default-user.png' %}"
-             alt="Avatar por defecto"
+             alt="Avatar predeterminado: este usuario todavía no cargó uno"
              class="avatar-post" />
       {% endif %}
       <div>
@@ -34,7 +34,7 @@
       {% else %}
         <img class="post-image post-image-default"
              src="{% static 'posts/img/default-post.png' %}"
-             alt="Imagen por defecto de {{ post.titulo }}" />
+             alt="Imagen predeterminada: este post todavía no tiene imagen destacada" />
       {% endif %}
     </figure>
     <div class="post-detail-content">{{ post.contenido|linebreaks }}</div>

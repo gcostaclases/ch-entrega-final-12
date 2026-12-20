@@ -250,6 +250,28 @@ p {
 	background: #f8f8ff;
 }
 
+.image-empty-state {
+	display: grid;
+	align-content: start;
+	gap: 0.3rem;
+	padding: 1rem 1.1rem;
+	border: 1px solid rgba(98, 84, 199, 0.16);
+	border-left: 4px solid var(--accent);
+	border-radius: 12px;
+	background: linear-gradient(135deg, #f3f1ff, #f2f8ff);
+	font-size: 0.9rem;
+	line-height: 1.45;
+}
+
+.image-empty-state strong {
+	color: var(--primary-dark);
+	font-size: 0.96rem;
+}
+
+.image-empty-state span {
+	color: var(--muted);
+}
+
 .image-preview p {
 	margin: 0 0 0.8rem;
 	font-weight: 700;
@@ -385,6 +407,37 @@ button:hover {
 	justify-content: space-between;
 	gap: 1rem;
 	flex-wrap: wrap;
+}
+
+.search-form {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	margin: 1.25rem 0;
+}
+
+.search-form input {
+	flex: 1;
+	min-width: 0;
+}
+
+.search-form button {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
+.search-summary {
+	margin: 0 0 1rem;
+}
+
+.empty-state {
+	display: grid;
+	justify-items: start;
+	gap: 0.8rem;
+}
+
+.empty-state p {
+	margin: 0;
 }
 
 .status {
@@ -797,6 +850,51 @@ select:focus {
 	border-radius: 10px;
 	color: #9f3048;
 	background: #fff4f6;
+}
+
+.mensajes {
+	display: grid;
+	gap: 0.65rem;
+	margin: 0 0 1.5rem;
+}
+
+.mensaje {
+	padding: 0.8rem 1.1rem;
+	border: 1px solid transparent;
+	border-left-width: 4px;
+	border-radius: 12px;
+	font-weight: 600;
+	line-height: 1.45;
+	box-shadow: 0 6px 16px rgba(57, 53, 126, 0.08);
+	backdrop-filter: blur(8px);
+}
+
+.mensaje.success {
+	border-color: rgba(15, 81, 50, 0.18);
+	border-left-color: #2f9e68;
+	color: #155b3a;
+	background: rgba(209, 231, 221, 0.78);
+}
+
+.mensaje.error {
+	border-color: rgba(132, 32, 41, 0.18);
+	border-left-color: #d34b5b;
+	color: #842029;
+	background: rgba(248, 215, 218, 0.78);
+}
+
+.mensaje.warning {
+	border-color: rgba(102, 77, 3, 0.18);
+	border-left-color: #d5a91b;
+	color: #664d03;
+	background: rgba(255, 243, 205, 0.82);
+}
+
+.mensaje.info {
+	border-color: rgba(5, 81, 96, 0.18);
+	border-left-color: #2698ad;
+	color: #055160;
+	background: rgba(207, 244, 252, 0.8);
 }
 
 .auth-footer {

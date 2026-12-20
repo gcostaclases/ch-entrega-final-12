@@ -8,6 +8,7 @@ from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.db.models import Q
 from django.core.exceptions import PermissionDenied
+from django.contrib import messages
 
 from django.contrib.auth import get_user_model
 from django.db.models import Count
@@ -37,7 +38,7 @@ class PostListView(ListView):
     #     return Post.objects.filter(estado="publicado")
     def get_queryset(self):
         # Obtenemos el parámetro de búsqueda de la URL
-        busqueda = self.request.GET.get('q')
+        busqueda = self.request.GET.get("q", "").strip()
         posts = Post.objects.all().order_by('-fecha_creacion')
 
         if busqueda:
@@ -51,7 +52,7 @@ class PostListView(ListView):
     # Agregamos un título a la página con el método get_context_data que nos permite agregar contexto adicional a la vista
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["busqueda"] = self.request.GET.get('q', '')
+        context["busqueda"] = self.request.GET.get("q", "").strip()
         context["page_title"] = "Últimos posts"
         return context
 
@@ -83,7 +84,10 @@ class PostDetailView(DetailView):
 #             post = form.save(commit=False)
 #             post.autor = request.user
 #             post.save()
+#             messages.success(request, "El post fue creado correctamente.")
 #             return redirect("lista_posts")
+#         else:
+#             messages.warning(request, "Revisá los errores del formulario para crear el post.")
 
 #     # Si no es un método POST, si es solo ver el formulario para crear un nuevo post
 #     else:
@@ -106,7 +110,16 @@ class PostCreateView(LoginRequiredMixin, CreateView):
     # Sobrescribimos el método form_valid para asignar el autor del post al usuario que está creando el post
     def form_valid(self, form):
         form.instance.autor = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        messages.success(self.request, "El post fue creado correctamente.")
+        return response
+
+    def form_invalid(self, form):
+        messages.warning(
+            self.request,
+            "Revisá los errores del formulario para crear el post.",
+        )
+        return super().form_invalid(form)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -128,7 +141,10 @@ class PostCreateView(LoginRequiredMixin, CreateView):
 
 #         if form.is_valid():
 #             form.save()
+#             messages.success(request, "El post fue actualizado correctamente.")
 #             return redirect("detalle_post", slug=post.slug)
+#         else:
+#             messages.warning(request, "Revisá los errores del formulario para actualizar el post.")
 
 #     else:
 #         form = PostForm(instance=post)
@@ -159,6 +175,18 @@ class PostUpdateView(LoginRequiredMixin, UpdateView):
         context["texto_boton"] = "Guardar cambios"
         return context
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "El post fue actualizado correctamente.")
+        return response
+
+    def form_invalid(self, form):
+        messages.warning(
+            self.request,
+            "Revisá los errores del formulario para actualizar el post.",
+        )
+        return super().form_invalid(form)
+
 
 # ---- DELETE POST - Function-Based View ----
 # @login_required
@@ -170,6 +198,7 @@ class PostUpdateView(LoginRequiredMixin, UpdateView):
 
 #     if request.method == "POST":
 #         post.delete()
+#         messages.success(request, "El post fue eliminado correctamente.")
 #         return redirect("lista_posts")
 
 #     return render(request, "posts/post_confirm_delete.html", {
@@ -187,6 +216,14 @@ class PostDeleteView(LoginRequiredMixin, DeleteView):
         if post.autor != self.request.user:
             raise PermissionDenied("No tenés permiso para eliminar este post.")
         return post
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(
+            self.request,
+            "El post fue eliminado correctamente.",
+        )
+        return response
 
 # Obtenemos el modelo de usuario activo en el proyecto
 User = get_user_model()

@@ -11,7 +11,20 @@
     {% endif %}
   </div>
 
-  <section class="post-list">
+  <form class="search-form" action="{% url 'lista_posts' %}" method="get" role="search">
+    <input type="search"
+           name="q"
+           value="{{ busqueda }}"
+           placeholder="Buscar posts..."
+           aria-label="Buscar posts">
+    <button class="button" type="submit">Buscar</button>
+  </form>
+
+  {% if busqueda %}
+    <p class="search-summary">Resultados para: “{{ busqueda }}”</p>
+  {% endif %}
+
+  <section class="post-list" aria-label="Publicaciones">
     {% for post in posts %}
       <article class="post-card">
         <a class="post-image-link" href="{% url 'detalle_post' post.slug %}">
@@ -22,7 +35,7 @@
           {% else %}
             <img class="post-image post-image-default"
                  src="{% static 'posts/img/default-post.png' %}"
-                 alt="Imagen por defecto de {{ post.titulo }}" />
+                 alt="Imagen predeterminada: este post todavía no tiene imagen destacada" />
           {% endif %}
         </a>
 
@@ -38,7 +51,7 @@
                    class="avatar-post-small">
             {% else %}
               <img src="{% static 'accounts/img/default-user.png' %}"
-                   alt="Avatar por defecto"
+                   alt="Avatar predeterminado: este usuario todavía no cargó uno"
                    class="avatar-post-small">
             {% endif %}
             <p class="post-meta">
@@ -59,7 +72,14 @@
         </div>
       </article>
     {% empty %}
-      <p class="intro">Todavía no hay posts publicados.</p>
+      <div class="intro empty-state">
+        {% if busqueda %}
+          <p>No se encontraron publicaciones para “{{ busqueda }}”.</p>
+          <a class="button button-secondary" href="{% url 'lista_posts' %}">Ver todos los posts</a>
+        {% else %}
+          <p>Todavía no hay posts publicados.</p>
+        {% endif %}
+      </div>
     {% endfor %}
   </section>
 {% endblock %}
