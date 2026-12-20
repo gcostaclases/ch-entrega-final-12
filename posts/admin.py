@@ -21,5 +21,3 @@ class PostAdmin(admin.ModelAdmin):
     # Permite generar automáticamente el slug a partir del título al crear un nuevo post en el admin.
     # Acá se ve solo el titulo pero en realidad se guarda el titulo + el id del post para asegurar que sea único.
     prepopulated_fields = {"slug": ("titulo",)}
-
-    # NOTA: Siempre revisar que los nombres usados en list_display, search_fields y list_filter existan realmente en el modelo.

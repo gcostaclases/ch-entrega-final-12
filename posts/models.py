@@ -2,7 +2,6 @@ from django.db import models
 from django.conf import settings
 from django.utils.text import slugify
 
-# Create your models here.
 class Post(models.Model):
     ESTADOS = [
         ("borrador", "Borrador"),
@@ -37,6 +36,5 @@ class Post(models.Model):
         else:
             super().save(*args, **kwargs)
 
-    # Esto es como el toString()
     def __str__(self):
         return self.titulo

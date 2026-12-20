@@ -4,7 +4,6 @@ from django.urls import reverse
 
 from .models import Perfil
 
-
 class PerfilEdicionTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(

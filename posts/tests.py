@@ -5,7 +5,6 @@ from django.urls import reverse
 from accounts.models import Perfil
 from .models import Post
 
-
 class PostListSearchTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(
